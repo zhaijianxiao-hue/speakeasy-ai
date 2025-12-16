@@ -4,6 +4,7 @@ import { ScenarioList } from './components/ScenarioList';
 import { PracticeSession } from './components/PracticeSession';
 import { MonitoringDashboard } from './components/MonitoringDashboard';
 import { PerformanceDashboard } from './components/PerformanceDashboard';
+import { SettingsPage } from './components/SettingsPage';
 import { Headphones, Activity, Zap } from 'lucide-react';
 
 const App: React.FC = () => {
@@ -11,6 +12,7 @@ const App: React.FC = () => {
   const [selectedScenario, setSelectedScenario] = useState<Scenario | null>(null);
   const [showMonitoring, setShowMonitoring] = useState<boolean>(false);
   const [showPerformance, setShowPerformance] = useState<boolean>(false);
+  const [showSettings, setShowSettings] = useState<boolean>(false);
 
   const handleScenarioSelect = (scenario: Scenario) => {
     setSelectedScenario(scenario);
@@ -100,7 +102,10 @@ const App: React.FC = () => {
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
                 <span className="text-[10px] font-medium">Library</span>
             </button>
-            <button className="flex flex-col items-center text-gray-500 gap-1 hover:text-gray-300">
+            <button 
+              onClick={() => setShowSettings(true)}
+              className="flex flex-col items-center text-gray-500 gap-1 hover:text-gray-300"
+            >
                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                 <span className="text-[10px] font-medium">Me</span>
             </button>
@@ -113,6 +118,11 @@ const App: React.FC = () => {
           scenario={selectedScenario} 
           onEndSession={handleEndSession} 
         />
+      )}
+
+      {/* Settings Page */}
+      {showSettings && (
+        <SettingsPage onBack={() => setShowSettings(false)} />
       )}
 
       {/* Monitoring Dashboard */}

@@ -5,7 +5,8 @@ import { AudioVisualizer } from './AudioVisualizer';
 import { DoubaoLiveClient } from '../services/doubaoLiveClient';
 import { DoubaoError } from '../services/errorHandler';
 import { TextFallbackService, TextMessage } from '../services/textFallbackService';
-import { Mic, MicOff, PhoneOff, Volume2, Wifi, WifiOff, AlertCircle, MessageSquare, Send } from 'lucide-react';
+import { ApiKeyConfig } from './ApiKeyConfig';
+import { Mic, MicOff, PhoneOff, Volume2, Wifi, WifiOff, AlertCircle, MessageSquare, Send, Settings } from 'lucide-react';
 
 interface PracticeSessionProps {
   scenario: Scenario;
@@ -24,6 +25,8 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({ scenario, onEn
   const [textMessages, setTextMessages] = useState<TextMessage[]>([]);
   const [textInput, setTextInput] = useState('');
   const [isRetrying, setIsRetrying] = useState(false);
+  const [showApiKeyConfig, setShowApiKeyConfig] = useState(false);
+  const [currentApiKey, setCurrentApiKey] = useState<string | null>(null);
   const liveClientRef = useRef<DoubaoLiveClient | null>(null);
   const textFallbackRef = useRef<TextFallbackService | null>(null);
 
@@ -31,10 +34,13 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({ scenario, onEn
     // Check for Doubao API Key
     const apiKey = process.env.DOUBAO_API_KEY || localStorage.getItem('DOUBAO_API_KEY');
     if (!apiKey) {
-      setError("Please provide a DOUBAO_API_KEY in the environment or local storage.");
+      setError("Please configure your Doubao API key to continue.");
       setConnectionStatus(ConnectionStatus.ERROR);
+      setShowApiKeyConfig(true);
       return;
     }
+    
+    setCurrentApiKey(apiKey);
 
     // Initialize DoubaoLiveClient
     liveClientRef.current = new DoubaoLiveClient(
@@ -101,7 +107,14 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({ scenario, onEn
         liveClientRef.current.disconnect();
       }
     };
-  }, []);
+  }, [currentApiKey]);
+
+  const handleApiKeySet = (apiKey: string) => {
+    setCurrentApiKey(apiKey);
+    setError(null);
+    setConnectionStatus(ConnectionStatus.DISCONNECTED);
+    // The useEffect will reinitialize the client with the new API key
+  };
 
   const handleStartCall = async () => {
     if (!liveClientRef.current) return;
@@ -185,7 +198,13 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({ scenario, onEn
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
         </button>
         <h1 className="text-lg font-bold text-white">{scenario.title}</h1>
-        <div className="w-6"></div> {/* Spacer */}
+        <button 
+          onClick={() => setShowApiKeyConfig(true)} 
+          className="text-white/80 hover:text-white"
+          title="API Settings"
+        >
+          <Settings className="w-6 h-6" />
+        </button>
       </div>
 
       {/* Main Content */}
@@ -235,13 +254,24 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({ scenario, onEn
                 <div className="flex flex-col items-center gap-2">
                     <AlertCircle className="w-6 h-6 text-red-400" />
                     <p className="text-red-400 text-sm">{error || "Connection failed"}</p>
-                    <button 
-                        onClick={handleRetryConnection}
-                        disabled={isRetrying}
-                        className="text-xs text-blue-400 hover:text-blue-300 underline disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        {isRetrying ? 'Retrying...' : fallbackMode ? 'Try Audio Mode' : 'Retry Connection'}
-                    </button>
+                    <div className="flex gap-2">
+                      {currentApiKey ? (
+                        <button 
+                            onClick={handleRetryConnection}
+                            disabled={isRetrying}
+                            className="text-xs text-blue-400 hover:text-blue-300 underline disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {isRetrying ? 'Retrying...' : fallbackMode ? 'Try Audio Mode' : 'Retry Connection'}
+                        </button>
+                      ) : (
+                        <button 
+                            onClick={() => setShowApiKeyConfig(true)}
+                            className="text-xs text-blue-400 hover:text-blue-300 underline"
+                        >
+                            Configure API Key
+                        </button>
+                      )}
+                    </div>
                 </div>
             )}
         </div>
@@ -407,6 +437,14 @@ export const PracticeSession: React.FC<PracticeSessionProps> = ({ scenario, onEn
             </>
         )}
       </div>
+
+      {/* API Key Configuration Modal */}
+      {showApiKeyConfig && (
+        <ApiKeyConfig 
+          onApiKeySet={handleApiKeySet}
+          onClose={() => setShowApiKeyConfig(false)}
+        />
+      )}
     </div>
   );
 };
