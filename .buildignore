@@ -1,0 +1,13 @@
+# 构建时忽略的文件
+node_modules/
+dist/
+.git/
+.vercel/
+*.log
+.DS_Store
+Thumbs.db
+.env.local
+.vscode/
+android/build/
+android/app/build/
+android/.gradle/
