@@ -1,0 +1,7 @@
+{
+  "name": "SpeakEasy AI",
+  "description": "Immersive English roleplay practice with AI avatars in real-world scenarios.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
